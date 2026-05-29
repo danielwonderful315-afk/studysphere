@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Exam Dates - StudySphere{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-mortarboard me-2" style="color:var(--accent);"></i>Exam Dates</h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'schedule' %}" class="btn btn-outline-primary">
+            <i class="bi bi-calendar3 me-1"></i>Study Planner
+        </a>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExamModal">
+            <i class="bi bi-plus-circle me-1"></i>Add Exam
+        </button>
+    </div>
+</div>
+
+<style>
+.countdown-urgent { background: #fde8e8; color: #dc3545; }
+.countdown-soon   { background: #fef3cd; color: #c9973a; }
+.countdown-normal { background: var(--light-bg); color: var(--accent); }
+</style>
+
+<!-- Upcoming Exams -->
+<div class="card mb-4">
+    <div class="card-header py-3">
+        <h6 class="mb-0"><i class="bi bi-alarm me-2"></i>Upcoming Exams</h6>
+    </div>
+    <div class="card-body p-0">
+        {% if upcoming_exams %}
+        <div class="list-group list-group-flush">
+            {% for exam in upcoming_exams %}
+            <div class="list-group-item px-4 py-3 d-flex align-items-center gap-3">
+                <!-- Days Countdown -->
+                <div class="text-center rounded p-2 flex-shrink-0
+                     {% if exam.days_until <= 3 %}countdown-urgent
+                     {% elif exam.days_until <= 7 %}countdown-soon
+                     {% else %}countdown-normal{% endif %}"
+                     style="min-width:60px;">
+                    <div class="fw-bold" style="font-size:1.4rem; line-height:1;">
+                        {{ exam.days_until }}
+                    </div>
+                    <div style="font-size:.7rem;">days left</div>
+                </div>
+
+                <!-- Details -->
+                <div class="flex-grow-1">
+                    <div class="fw-bold">{{ exam.course }}</div>
+                    <div class="d-flex gap-3 flex-wrap mt-1">
+                        <span class="badge rounded-pill" style="background:var(--accent);">{{ exam.course_code }}</span>
+                        <small class="text-muted">
+                            <i class="bi bi-calendar me-1"></i>{{ exam.exam_date|date:"F d, Y" }}
+                            {% if exam.exam_time %}
+                            &nbsp;·&nbsp;<i class="bi bi-clock me-1"></i>{{ exam.exam_time|time:"H:i" }}
+                            {% endif %}
+                        </small>
+                        {% if exam.venue %}
+                        <small class="text-muted">
+                            <i class="bi bi-geo-alt me-1"></i>{{ exam.venue }}
+                        </small>
+                        {% endif %}
+                    </div>
+                    {% if exam.notes %}
+                    <small class="text-muted d-block mt-1">{{ exam.notes }}</small>
+                    {% endif %}
+                </div>
+
+                <!-- Delete -->
+                <a href="{% url 'exam_delete' exam.pk %}"
+                   class="btn btn-sm btn-outline-danger flex-shrink-0"
+                   onclick="return confirm('Remove this exam?')">
+                    <i class="bi bi-trash"></i>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-calendar-x display-4 d-block mb-2"></i>
+            No upcoming exams registered yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Past Exams -->
+{% if past_exams %}
+<div class="card">
+    <div class="card-header py-3">
+        <h6 class="mb-0"><i class="bi bi-archive me-2"></i>Past Exams</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+            {% for exam in past_exams %}
+            <div class="list-group-item px-4 py-3 d-flex align-items-center gap-3 opacity-50">
+                <div class="flex-grow-1">
+                    <div class="fw-semibold text-muted">{{ exam.course }}</div>
+                    <small class="text-muted">
+                        <span class="badge rounded-pill bg-secondary me-2">{{ exam.course_code }}</span>
+                        {{ exam.exam_date|date:"F d, Y" }}
+                    </small>
+                </div>
+                <a href="{% url 'exam_delete' exam.pk %}"
+                   class="btn btn-sm btn-outline-danger"
+                   onclick="return confirm('Remove this exam?')">
+                    <i class="bi bi-trash"></i>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Add Exam Modal -->
+<div class="modal fade" id="addExamModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="background:var(--card-bg); color:var(--text-main);">
+            <div class="modal-header" style="background:var(--primary); color:white;">
+                <h5 class="modal-title"><i class="bi bi-mortarboard me-2"></i>Register Exam Date</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'exam_add' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-8 mb-3">
+                            <label class="form-label fw-semibold">Course Name</label>
+                            {{ form.course }}
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="form-label fw-semibold">Course Code</label>
+                            {{ form.course_code }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label fw-semibold">Exam Date</label>
+                            {{ form.exam_date }}
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label fw-semibold">Exam Time <span class="text-muted fw-normal">(optional)</span></label>
+                            {{ form.exam_time }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Venue <span class="text-muted fw-normal">(optional)</span></label>
+                        {{ form.venue }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Notes <span class="text-muted fw-normal">(optional)</span></label>
+                        {{ form.notes }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Register Exam
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

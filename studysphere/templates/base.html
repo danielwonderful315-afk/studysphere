@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StudySphere{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1A3C5E;
+            --accent: #2E86AB;
+            --gold: #C9973A;
+            --light-bg: #EEF4F9;
+            --body-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #1C1C2E;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --sidebar-bg: #1A3C5E;
+            --navbar-height: 60px;
+            --sidebar-width: 220px;
+        }
+        [data-theme="dark"] {
+            --body-bg: #0f1117;
+            --card-bg: #1e2130;
+            --text-main: #e8eaf0;
+            --text-muted: #9098b0;
+            --border-color: #2e3347;
+            --light-bg: #1a1f2e;
+            --sidebar-bg: #0d1421;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--body-bg);
+            color: var(--text-main);
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            margin: 0; padding: 0;
+        }
+        /* NAVBAR */
+        .navbar {
+            background-color: var(--primary) !important;
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 1050; height: var(--navbar-height);
+        }
+        .navbar-brand { color: var(--gold) !important; font-weight: 700; font-size: 1.4rem; }
+        .nav-link { color: rgba(255,255,255,0.85) !important; }
+        .nav-link:hover { color: var(--gold) !important; }
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: var(--navbar-height); left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--navbar-height));
+            background-color: var(--sidebar-bg);
+            padding-top: 1rem; overflow-y: auto;
+            z-index: 1000; transition: background-color 0.3s;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.7);
+            padding: .6rem 1.2rem; border-radius: 6px;
+            margin: 2px .5rem;
+            display: flex; align-items: center; gap: .6rem;
+            font-size: .92rem; transition: all .2s;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: var(--accent); color: #fff !important;
+        }
+        .sidebar .nav-link i { font-size: 1rem; width: 18px; text-align: center; }
+        .sidebar-label {
+            font-size: .68rem; color: rgba(255,255,255,.35);
+            text-transform: uppercase; letter-spacing: 1px;
+            padding: .8rem 1.2rem .3rem; display: block;
+        }
+        .sidebar {
+    position: fixed;
+    top: var(--navbar-height); left: 0;
+    width: var(--sidebar-width);
+    height: calc(100vh - var(--navbar-height));
+    background-color: var(--sidebar-bg);
+    padding-top: 1rem;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: background-color 0.3s;
+    scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar {
+    display: none;
+}
+        /* MAIN CONTENT */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--navbar-height);
+            min-height: calc(100vh - var(--navbar-height));
+            padding: 1.8rem;
+            background-color: var(--body-bg);
+            transition: background-color 0.3s;
+        }
+        .main-wrapper-full {
+            margin-top: var(--navbar-height);
+            min-height: calc(100vh - var(--navbar-height));
+            padding: 1.8rem;
+            background-color: var(--body-bg);
+            transition: background-color 0.3s;
+        }
+        /* CARDS */
+        .card {
+            border: 1px solid var(--border-color); border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.07);
+            background-color: var(--card-bg); transition: background-color 0.3s;
+        }
+        .card-header {
+            background-color: var(--primary); color: #fff;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        .btn-primary { background-color: var(--accent); border-color: var(--accent); }
+        .btn-primary:hover { background-color: var(--primary); border-color: var(--primary); }
+        .btn-gold { background-color: var(--gold); border-color: var(--gold); color: #fff; }
+        .alert { border-radius: 10px; }
+        .notif-badge { position: relative; }
+        .notif-badge .badge { position: absolute; top: -5px; right: -8px; font-size: .6rem; }
+        /* PROFILE DROPDOWN */
+        .profile-dropdown {
+            min-width: 280px; padding: 0; border-radius: 12px; overflow: hidden;
+            border: 1px solid var(--border-color); box-shadow: 0 8px 32px rgba(0,0,0,.15);
+        }
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            padding: 1.2rem; text-align: center; color: white;
+        }
+        .profile-avatar {
+            width: 70px; height: 70px; border-radius: 50%;
+            object-fit: cover; border: 3px solid rgba(255,255,255,0.5); margin-bottom: .5rem;
+        }
+        .profile-avatar-placeholder {
+            width: 70px; height: 70px; border-radius: 50%;
+            background: rgba(255,255,255,0.2); border: 3px solid rgba(255,255,255,0.5);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto .5rem auto; font-size: 2rem; color: white;
+        }
+        .profile-dropdown .dropdown-item {
+            padding: .65rem 1.2rem; display: flex; align-items: center; gap: .75rem;
+            color: var(--text-main); font-size: .92rem;
+            background-color: var(--card-bg); transition: background 0.2s;
+        }
+        .profile-dropdown .dropdown-item:hover { background-color: var(--light-bg); }
+        .profile-dropdown .dropdown-item i { font-size: 1rem; width: 20px; text-align: center; }
+        .profile-dropdown .dropdown-divider { border-color: var(--border-color); margin: 0; }
+        /* THEME TOGGLE */
+        .theme-toggle-item {
+            padding: .65rem 1.2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            background-color: var(--card-bg);
+        }
+        .theme-toggle-label { display: flex; align-items: center; gap: .75rem; color: var(--text-main); font-size: .92rem; }
+        .theme-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .theme-slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; border-radius: 24px; transition: .3s;
+        }
+        .theme-slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .3s;
+        }
+        input:checked + .theme-slider { background-color: var(--accent); }
+        input:checked + .theme-slider:before { transform: translateX(20px); }
+        .nav-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.4); }
+        .nav-avatar-placeholder {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.4);
+            display: flex; align-items: center; justify-content: center; font-size: .9rem; color: white;
+        }
+        /* DARK MODE */
+        [data-theme="dark"] .text-muted { color: var(--text-muted) !important; }
+        [data-theme="dark"] .list-group-item { background-color: var(--card-bg); border-color: var(--border-color); color: var(--text-main); }
+        [data-theme="dark"] .form-control { background-color: var(--light-bg); border-color: var(--border-color); color: var(--text-main); }
+        [data-theme="dark"] .form-control:focus { background-color: var(--light-bg); color: var(--text-main); }
+        [data-theme="dark"] .dropdown-menu { background-color: var(--card-bg); }
+        [data-theme="dark"] .modal-content { background-color: var(--card-bg); color: var(--text-main); }
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-wrapper { margin-left: 0; padding: 1rem; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="{% url 'dashboard' %}">
+            <i class="bi bi-book-half me-2"></i>StudySphere
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link notif-badge" href="{% url 'notifications' %}">
+                        <i class="bi bi-bell fs-5"></i>
+                        {% if unread_count %}
+                        <span class="badge bg-danger rounded-pill">{{ unread_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 p-1 pe-2"
+                       href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                        {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" class="nav-avatar" alt="Profile">
+                        {% else %}
+                        <div class="nav-avatar-placeholder"><i class="bi bi-person-fill"></i></div>
+                        {% endif %}
+                        <span class="d-none d-md-inline" style="font-size:.9rem;">
+                            {{ user.first_name|default:user.username }}
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end profile-dropdown">
+                        <li>
+                            <div class="profile-header">
+                                {% if user.profile_picture %}
+                                <img src="{{ user.profile_picture.url }}" class="profile-avatar" alt="Profile">
+                                {% else %}
+                                <div class="profile-avatar-placeholder"><i class="bi bi-person-fill"></i></div>
+                                {% endif %}
+                                <div class="fw-bold" style="font-size:1rem;">{{ user.get_full_name|default:user.username }}</div>
+                                <div style="font-size:.8rem; opacity:.8;">@{{ user.username }}</div>
+                                {% if user.matric_number %}
+                                <div style="font-size:.75rem; opacity:.7; margin-top:2px;">{{ user.matric_number }}</div>
+                                {% endif %}
+                            </div>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'profile' %}">
+                                <i class="bi bi-person-gear" style="color:var(--accent);"></i> Edit Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'password_reset' %}">
+                                <i class="bi bi-key" style="color:var(--gold);"></i> Change Password
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <div class="theme-toggle-item">
+                                <div class="theme-toggle-label">
+                                    <i class="bi bi-moon-stars" style="color:var(--accent); width:20px; text-align:center;"></i>
+                                    Dark Mode
+                                </div>
+                                <label class="theme-switch">
+                                    <input type="checkbox" id="themeToggle">
+                                    <span class="theme-slider"></span>
+                                </label>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'register' %}">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+{% if user.is_authenticated %}
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <ul class="nav flex-column">
+        <span class="sidebar-label">Main</span>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                <i class="bi bi-grid-fill"></i> Dashboard
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'book' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'book_list' %}">
+                <i class="bi bi-books"></i> Library
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'book_upload' %}active{% endif %}" href="{% url 'book_upload' %}">
+                <i class="bi bi-cloud-upload-fill"></i> Upload
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'my_books' %}active{% endif %}" href="{% url 'my_books' %}">
+                <i class="bi bi-collection-fill"></i> My Books
+            </a>
+        </li>
+        <span class="sidebar-label">Study Tools</span>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'schedule' %}active{% endif %}" href="{% url 'schedule' %}">
+                <i class="bi bi-calendar3-fill"></i> Planner
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'exam_list' %}active{% endif %}" href="{% url 'exam_list' %}">
+                <i class="bi bi-mortarboard-fill"></i> Exams
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'notifications' %}">
+                <i class="bi bi-bell-fill"></i> Notifications
+            </a>
+        </li>
+        <span class="sidebar-label">Coming Soon</span>
+        <li class="nav-item">
+            <a class="nav-link" href="#" style="opacity:.4; cursor:not-allowed;">
+                <i class="bi bi-patch-question-fill"></i> Quizzes
+            </a>
+        </li>
+    </ul>
+</div>
+<div class="main-wrapper">
+{% else %}
+<div class="main-wrapper-full">
+{% endif %}
+
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', savedTheme);
+    if (toggle) toggle.checked = savedTheme === 'dark';
+    if (toggle) {
+        toggle.addEventListener('change', function() {
+            const theme = this.checked ? 'dark' : 'light';
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        });
+    }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
